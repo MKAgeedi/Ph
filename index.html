@@ -18,7 +18,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     <!-- html2pdf Library for PDF Export -->
-    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Jdb_Gso1OBV2FDp_BqvZVchAVsm6gz-DIfzOUi6_jWgA-7I4wkfcBRk1f6Hn9shHAaL7iq6j4s7l0_vMyiCuZuczdZp2E_rfTINR49CtOv16pYoWiC19ztC3WP4--UksTciDM70tYJ2UGQhzt7lDwnX1dLz4kaGMzjfMltcVmcXpT68y1N5ojIkldvnPCFyo3NZ3D2XZ9Bk6gUamqf_zBKU4EeMkjvowFKONl1mLdiS0kk5kOOl21IvCqvOUj3H1kRoXMKCP7NkxTZ5FrgDpkuxgLmPj6CJQ7v0b_JacimFTUNQt82zwOO3PIvziuzST" charset="UTF-8"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=mViqJXCehdMqEyV2nU-OTqUYVGfe9vaxbnFK9oaU0RtjBsnFSDr_yxxHkzdUA7AAzcc84f9pDuHSh95PgaRXN_iag_VAHs5EGD42wXGEA6vbMDq7Tb1pt8D014O3e5NgSr8WdPmhLtam9ZziZB3uC4vd0EAG7a9Mf5cJkdL9tgAfasRVg73hyc6Zv8sEc-1_KWvPhcoOrsCh8Smmyba-RGzSifa40tjoKpjLSaidUXem5ADpAA_Fxf-MoxD1c2L39P0X4y2UfHGv-W1Wu52kr-H4_9CKRuyyx0LXag5DU7nwDFwbjmGEB2luMJ8xuqOl" charset="UTF-8"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
         :root {
@@ -45,6 +45,7 @@
             color: var(--text-color);
             display: flex;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
         }
 
@@ -55,16 +56,65 @@
             border-left: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
-            z-index: 1000;
-            box-shadow: -2px 0 10px rgba(0,0,0,0.3);
-            transition: transform 0.3s ease;
+            z-index: 1002;
+            box-shadow: -2px 0 14px rgba(0,0,0,0.45);
+            transition: transform 0.3s ease, width 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            min-width: 0;
+            overflow: hidden;
+            border-left: none;
+            transform: translateX(100%);
         }
 
         .header {
-            padding: 20px;
+            position: relative;
+            padding: 18px 20px 18px 54px;
             background: linear-gradient(135deg, #1e88e5, #1565c0);
             color: white;
             text-align: center;
+            flex-shrink: 0;
+        }
+
+        .btn-close-sidebar {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background-color: rgba(0, 0, 0, 0.22);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-close-sidebar:hover {
+            background-color: rgba(229, 57, 53, 0.9);
+            border-color: #ffffff;
+            transform: translateY(-50%) scale(1.06);
+        }
+
+        /* Dark Backdrop when Sidebar is Open on Mobile */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.55);
+            z-index: 1001;
+            backdrop-filter: blur(1px);
+        }
+
+        .sidebar-backdrop.active {
+            display: block;
         }
 
         .header h1 {
@@ -642,20 +692,28 @@
             margin-bottom: 4px;
         }
 
-        /* Responsive Mobile Toggle */
+        /* Responsive Mobile & Collapsed Sidebar Toggle */
         .mobile-toggle {
             display: none;
-            position: absolute;
+            position: fixed;
             top: 15px;
             right: 15px;
-            z-index: 1001;
+            z-index: 1000;
             background: var(--primary);
             color: white;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.25);
             padding: 10px 15px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 14px;
+            font-weight: bold;
             cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            align-items: center;
+            gap: 7px;
+        }
+
+        .mobile-toggle.visible-desktop {
+            display: flex;
         }
 
         @media (max-width: 768px) {
@@ -665,28 +723,39 @@
                 top: 0;
                 bottom: 0;
                 right: 0;
-                width: 100%;
-                max-width: 340px;
+                width: 88%;
+                max-width: 360px;
+                height: 100vh;
+                height: 100dvh;
                 transform: translateX(100%);
             }
             .sidebar.open {
                 transform: translateX(0);
             }
             .mobile-toggle {
-                display: block;
+                display: flex;
+            }
+            .mobile-toggle.hidden-on-open {
+                display: none !important;
             }
         }
     </style>
 </head>
 <body>
 
-    <button class="mobile-toggle" onclick="toggleSidebar()">
+    <button class="mobile-toggle" id="mobileToggleBtn" onclick="openSidebar()">
         <i class="fa-solid fa-bars"></i> القائمة والفلتر
     </button>
+
+    <!-- Backdrop for closing sidebar when tapping outside on mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
 
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <div class="header">
+            <button class="btn-close-sidebar" onclick="closeSidebar()" title="إغلاق القائمة الجانبية" aria-label="إغلاق القائمة الجانبية">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
             <h1><i class="fa-solid fa-map-location-dot"></i> خريطة الصيدليات</h1>
             <p>عرض وتحليل مواقع الصيدليات على الخريطة</p>
         </div>
@@ -750,7 +819,7 @@
 
             <button class="btn-open-json" onclick="openJsonSearchModal()">
                 <i class="fa-solid fa-database"></i>
-                <span>بحث في دليل JSON المخفي</span>
+                <span>بحث في الدليل</span>
                 <span class="json-count-pill" id="jsonCatalogBadge">0</span>
             </button>
 
@@ -2470,9 +2539,97 @@
             html2pdf().set(opt).from(pdfContainer).save();
         }
 
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('open');
+        function openSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const toggleBtn = document.getElementById('mobileToggleBtn');
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('open');
+                if (backdrop) backdrop.classList.add('active');
+                if (toggleBtn) toggleBtn.classList.add('hidden-on-open');
+            } else {
+                sidebar.classList.remove('collapsed');
+                if (toggleBtn) toggleBtn.classList.remove('visible-desktop');
+                setTimeout(() => map.invalidateSize(), 310);
+            }
         }
+
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const toggleBtn = document.getElementById('mobileToggleBtn');
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.remove('open');
+                if (backdrop) backdrop.classList.remove('active');
+                if (toggleBtn) toggleBtn.classList.remove('hidden-on-open');
+            } else {
+                sidebar.classList.add('collapsed');
+                if (toggleBtn) toggleBtn.classList.add('visible-desktop');
+                setTimeout(() => map.invalidateSize(), 310);
+            }
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (window.innerWidth <= 768) {
+                if (sidebar.classList.contains('open')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            } else {
+                if (sidebar.classList.contains('collapsed')) {
+                    openSidebar();
+                } else {
+                    closeSidebar();
+                }
+            }
+        }
+
+        // Swipe right to close sidebar on mobile touchscreens
+        (function initSidebarTouchSwipe() {
+            const sidebar = document.getElementById('sidebar');
+            if (!sidebar) return;
+            let touchStartX = 0;
+            let touchStartY = 0;
+
+            sidebar.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    touchStartX = e.touches[0].clientX;
+                    touchStartY = e.touches[0].clientY;
+                }
+            }, { passive: true });
+
+            sidebar.addEventListener('touchend', (e) => {
+                if (window.innerWidth > 768 || e.changedTouches.length !== 1) return;
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
+                // Rightward swipe (> 65px) closes the right-docked drawer
+                if (dx > 65 && dx > dy * 1.5 && sidebar.classList.contains('open')) {
+                    closeSidebar();
+                }
+            }, { passive: true });
+        })();
+
+        // Close open modals or mobile sidebar on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const copyModal = document.getElementById('copyToBackupModal');
+                const jsonModal = document.getElementById('jsonSearchModal');
+                const pdfModal = document.getElementById('pdfModal');
+                if (copyModal && copyModal.style.display === 'flex') {
+                    closeCopyModal();
+                } else if (jsonModal && jsonModal.style.display === 'flex') {
+                    closeJsonSearchModal();
+                } else if (pdfModal && pdfModal.style.display === 'flex') {
+                    closePdfModal();
+                } else if (window.innerWidth <= 768 && document.getElementById('sidebar').classList.contains('open')) {
+                    closeSidebar();
+                }
+            }
+        });
     </script>
 </body>
 </html>
