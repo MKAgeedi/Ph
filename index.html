@@ -2,30 +2,26 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>خريطة الصيدليات - المندوبي والمسح الميداني</title>
 
-    <!-- Preconnect to CDNs for faster mobile startup -->
-    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <!-- Fast CDN preconnect -->
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 
-    <!-- Leaflet CSS for Map -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <!-- Leaflet MarkerCluster CSS -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <!-- Leaflet CSS from Cloudflare CDN (with fallback) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+          onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';" />
 
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Non-blocking FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" /></noscript>
 
-    <!-- Google Tajawal Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Non-blocking Google Tajawal Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" /></noscript>
 
-    <!-- Deferred html2pdf Library so it never blocks mobile page paint -->
-    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=sgX1bDp2X2OGnanfL6rixPnlwMzp5cySGZBkSxEYwqaaYzfFCsP-sN3NW9p2vcTSTk9L3EzQqVklQDMHxQZxNmCnW69m_PMamozqI0lMicjAgBGVJFbmo1WTtJlxUyPJCiLVsCwZa14mTNwnlcFFwTBvip-QV65Q-r0UcqhmHTwCJDs7zmNvCJwteBQFS7TUabMGGwXSk9WBumOfB6RDiwPqJPfKO7U7K8e6PRN10enPwDIPL_rp7Z57V917FRweoQm1OFF-z4-p_zYe_ZtLwKdqZ1A9qO1kxDRHOzkiBWqulZGj7zmJgwMX9ShnrGU1" charset="UTF-8"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-
-    <style>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=tKg-jXJ4xZuC80EaYRr9G5RY_nOSBVLT106nXvsS-TpjbKaF612YmdOrL1Aeb4rW3AUcAmj669NAETZjGwrJ1DvMobnbU6ydxnL3h7j4brjJWoCBfTgESEmsCA9HaCL8qppUAfMrbaj0BnjOhmD57iJi7ihHWnZheXbHN3PlYxyOmqwfYbLLNlRcraRkasCEjRsVVdi9WPOroEIOmKWgwXRfqAIeMPHDvQKXby6yAwSYFFf8IekHd6wB8e3R7wQalltJjmwjyCgdEjTrDi_QLEkrOsgDxgTG_y500rA63y4r0Qxz4-4EtB67pHnD1Mzx" charset="UTF-8"></script><style>
         :root {
             --primary: #1e88e5;
             --primary-dark: #1565c0;
@@ -42,16 +38,22 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Tajawal', sans-serif;
+            font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            overflow: hidden;
         }
 
         body {
-            background-color: var(--bg-dark);
-            color: var(--text-color);
             display: flex;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
         }
 
         /* Sidebar Styles */
@@ -62,8 +64,9 @@
             display: flex;
             flex-direction: column;
             z-index: 1002;
-            box-shadow: -2px 0 14px rgba(0,0,0,0.45);
+            box-shadow: -2px 0 14px rgba(0, 0, 0, 0.45);
             transition: transform 0.3s ease, width 0.3s ease;
+            flex-shrink: 0;
         }
 
         .sidebar.collapsed {
@@ -81,6 +84,17 @@
             color: white;
             text-align: center;
             flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
         }
 
         .btn-close-sidebar {
@@ -115,22 +129,10 @@
             inset: 0;
             background-color: rgba(0, 0, 0, 0.55);
             z-index: 1001;
-            backdrop-filter: blur(1px);
         }
 
         .sidebar-backdrop.active {
             display: block;
-        }
-
-        .header h1 {
-            font-size: 20px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .header p {
-            font-size: 12px;
-            opacity: 0.9;
         }
 
         /* Auto Load Banner */
@@ -142,18 +144,20 @@
             padding: 8px;
             text-align: center;
             font-weight: bold;
+            flex-shrink: 0;
         }
 
         /* Upload Section */
         .upload-section {
-            padding: 15px;
+            padding: 12px 15px;
             border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .drop-zone {
             border: 2px dashed var(--primary);
             border-radius: 12px;
-            padding: 12px;
+            padding: 10px;
             text-align: center;
             cursor: pointer;
             background-color: rgba(30, 136, 229, 0.05);
@@ -165,9 +169,9 @@
         }
 
         .drop-zone i {
-            font-size: 22px;
+            font-size: 20px;
             color: var(--primary);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .drop-zone p {
@@ -175,13 +179,35 @@
             color: var(--text-muted);
         }
 
+        .btn-refresh {
+            width: 100%;
+            margin-top: 8px;
+            padding: 7px;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: border-color 0.2s;
+        }
+
+        .btn-refresh:hover {
+            border-color: var(--primary);
+        }
+
         /* Stats Bar */
         .stats-bar {
             display: flex;
             justify-content: space-around;
-            padding: 10px 15px;
+            padding: 8px 15px;
             background-color: rgba(0, 0, 0, 0.2);
             border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .stat-item {
@@ -189,7 +215,7 @@
         }
 
         .stat-value {
-            font-size: 18px;
+            font-size: 17px;
             font-weight: bold;
             color: var(--primary);
         }
@@ -201,16 +227,17 @@
 
         /* Controls / Filters */
         .filters {
-            padding: 15px;
+            padding: 12px 15px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .form-control {
             width: 100%;
-            padding: 10px 14px;
+            padding: 9px 12px;
             background-color: var(--bg-dark);
             border: 1px solid var(--border-color);
             border-radius: 8px;
@@ -223,10 +250,32 @@
             border-color: var(--primary);
         }
 
-        /* PDF Export Button */
+        .btn-sort-nearest {
+            width: 100%;
+            padding: 8px 10px;
+            background-color: var(--bg-dark);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-sort-nearest:hover, .btn-sort-nearest.active {
+            border-color: var(--primary);
+            background-color: rgba(30, 136, 229, 0.18);
+            color: #fff;
+        }
+
         .btn-export-pdf {
             width: 100%;
-            padding: 10px;
+            padding: 9px;
             background: linear-gradient(135deg, #e53935, #c62828);
             color: white;
             border: none;
@@ -238,7 +287,6 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            margin-top: 5px;
             transition: opacity 0.2s;
         }
 
@@ -261,7 +309,7 @@
         .modal-content {
             background-color: var(--card-bg);
             border-radius: 16px;
-            width: 90%;
+            width: 92%;
             max-width: 480px;
             padding: 20px;
             border: 1px solid var(--border-color);
@@ -283,9 +331,10 @@
         }
 
         .close-btn {
-            font-size: 22px;
+            font-size: 24px;
             cursor: pointer;
             color: var(--text-muted);
+            padding: 0 6px;
         }
 
         .pdf-preset-btn {
@@ -310,6 +359,7 @@
         .pharmacies-list {
             flex: 1;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
             padding: 10px 15px;
         }
 
@@ -320,12 +370,11 @@
             padding: 12px;
             margin-bottom: 10px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease;
         }
 
         .pharmacy-card:hover {
             border-color: var(--primary);
-            transform: translateY(-2px);
         }
 
         .pharmacy-title {
@@ -336,6 +385,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
         }
 
         .badge {
@@ -343,10 +393,12 @@
             padding: 2px 6px;
             border-radius: 4px;
             font-weight: normal;
+            flex-shrink: 0;
         }
 
         .badge-ph { background-color: var(--primary); color: white; }
         .badge-sr { background-color: var(--secondary); color: white; }
+
         .btn-load-more {
             width: 100%;
             padding: 10px;
@@ -358,11 +410,6 @@
             font-size: 13px;
             cursor: pointer;
             margin-top: 8px;
-            transition: all 0.2s;
-        }
-        .btn-load-more:hover {
-            background-color: var(--primary);
-            color: white;
         }
 
         .pharmacy-info {
@@ -382,8 +429,11 @@
         /* Map Container */
         #map {
             flex: 1;
+            width: 100%;
             height: 100%;
+            min-height: 300px;
             background-color: #0b0f19;
+            position: relative;
         }
 
         /* Action Buttons */
@@ -391,10 +441,12 @@
             display: flex;
             gap: 6px;
             margin-top: 10px;
+            flex-wrap: wrap;
         }
 
         .btn-action {
             flex: 1;
+            min-width: 60px;
             padding: 6px;
             border: none;
             border-radius: 6px;
@@ -446,8 +498,8 @@
         .gps-controls {
             position: fixed;
             bottom: 24px;
-            left: 20px;
-            z-index: 1001;
+            left: 16px;
+            z-index: 1000;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -466,13 +518,6 @@
             align-items: center;
             gap: 8px;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
-            transition: all 0.2s ease;
-        }
-
-        .btn-locate-me:hover {
-            background-color: var(--primary);
-            color: white;
-            transform: translateY(-2px);
         }
 
         .btn-locate-me.active {
@@ -494,34 +539,6 @@
             align-items: center;
             justify-content: center;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-            transition: transform 0.2s ease;
-        }
-
-        .btn-locate-stop:hover {
-            transform: scale(1.08);
-        }
-
-        .btn-sort-nearest {
-            width: 100%;
-            padding: 8px 10px;
-            background-color: var(--bg-dark);
-            color: var(--text-color);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 12px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            transition: all 0.2s;
-        }
-
-        .btn-sort-nearest:hover, .btn-sort-nearest.active {
-            border-color: var(--primary);
-            background-color: rgba(30, 136, 229, 0.18);
-            color: #fff;
         }
 
         .user-location-wrapper {
@@ -562,8 +579,8 @@
         .mobile-toggle {
             display: none;
             position: fixed;
-            top: 15px;
-            right: 15px;
+            top: 14px;
+            right: 14px;
             z-index: 1000;
             background: var(--primary);
             color: white;
@@ -583,7 +600,17 @@
         }
 
         @media (max-width: 768px) {
-            body { flex-direction: column; }
+            body {
+                display: block;
+                position: relative;
+            }
+            #map {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                height: 100dvh;
+            }
             .sidebar {
                 position: fixed;
                 top: 0;
@@ -591,7 +618,7 @@
                 right: 0;
                 width: 88%;
                 max-width: 360px;
-                height: 100vh;
+                height: 100%;
                 height: 100dvh;
                 transform: translateX(100%);
             }
@@ -636,7 +663,7 @@
                 <p style="font-size: 11px; margin-top: 2px;">يتم تحميل <code>backup.csv</code> تلقائياً من GitHub</p>
                 <input type="file" id="fileInput" accept=".csv,.txt" style="display: none;" onchange="handleFileSelect(event)">
             </div>
-            <button onclick="reloadAllFromServer(true)" style="width: 100%; margin-top: 8px; padding: 7px; background-color: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+            <button class="btn-refresh" onclick="reloadAllFromServer(true)">
                 <i class="fa-solid fa-arrows-rotate" style="color: var(--primary);"></i> تحديث البيانات من GitHub
             </button>
         </div>
@@ -684,8 +711,8 @@
         <!-- Pharmacies List -->
         <div class="pharmacies-list" id="pharmaciesList">
             <div style="text-align: center; color: var(--text-muted); padding: 30px 10px;">
-                <i class="fa-solid fa-spinner fa-spin" style="font-size: 30px; margin-bottom: 10px; color: var(--primary);"></i>
-                <p>جاري فحص وتلقيم النسخة الاحتياطية (backup.csv)...</p>
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 28px; margin-bottom: 10px; color: var(--primary);"></i>
+                <p>جاري تحميل البيانات (backup.csv)...</p>
             </div>
         </div>
     </div>
@@ -746,86 +773,131 @@
                     </button>
                 </div>
 
-                <button class="btn-export-pdf" onclick="generatePdfCustom()">
+                <button id="btnGeneratePdf" class="btn-export-pdf" onclick="generatePdfCustom()">
                     <i class="fa-solid fa-download"></i> تصدير وحفظ ملف PDF
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Leaflet JS -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <!-- Leaflet JS from fast Cloudflare CDN with automatic jsDelivr fallback -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        (function ensureLeafletAndStart() {
+            function startWhenReady() {
+                if (typeof window.L !== 'undefined') {
+                    window.initPharmacyMapApp();
+                } else {
+                    var fallbackScript = document.createElement('script');
+                    fallbackScript.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+                    fallbackScript.onload = function() {
+                        if (typeof window.L !== 'undefined') {
+                            window.initPharmacyMapApp();
+                        }
+                    };
+                    fallbackScript.onerror = function() {
+                        var mapEl = document.getElementById('map');
+                        if (mapEl) {
+                            mapEl.innerHTML = '<div style="display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:24px;color:#e0e6ed;"><div><h3 style="margin-bottom:8px;">تعذر تحميل مكتبة الخريطة</h3><p style="font-size:13px;color:#8a99ad;">يرجى التحقق من اتصال الإنترنت وإعادة المحاولة.</p><button onclick="location.reload()" style="margin-top:14px;padding:10px 20px;background:#1e88e5;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;">إعادة المحاولة</button></div></div>';
+                        }
+                    };
+                    document.head.appendChild(fallbackScript);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startWhenReady);
+            } else {
+                startWhenReady();
+            }
+        })();
+    </script>
 
     <script>
-        // Initialize Map with Canvas rendering for fast mobile performance
-        const map = L.map('map', {
-            center: [33.3152, 44.3661],
-            zoom: 12,
-            preferCanvas: true,
-            zoomControl: true,
-            scrollWheelZoom: true,
-            doubleClickZoom: true,
-            touchZoom: true
-        });
+        // Clean up any leftover heavy IndexedDB cache from earlier versions
+        try {
+            if (window.indexedDB && typeof indexedDB.deleteDatabase === 'function') {
+                indexedDB.deleteDatabase('MandoobiCatalogDB');
+            }
+        } catch (e) {}
 
-        // Add 100% Free Esri World Street Map Layer
-        const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-            attribution: 'Tiles &copy; Esri',
-            maxZoom: 19
-        });
-
-        // Add OSM Humanitarian Layer
-        const osmHot = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-            maxZoom: 19
-        });
-
-        // Add Carto Light Layer
-        const cartoLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            subdomains: 'abcd',
-            maxZoom: 19
-        });
-
-        esriStreet.addTo(map);
-
-        L.control.layers({
-            "خريطة الشارع (Esri - مجاني وسريع)": esriStreet,
-            "خريطة الشارع الإنسانية (OSM HOT)": osmHot,
-            "خريطة Carto Light": cartoLight
-        }, null, { position: 'topleft' }).addTo(map);
-
+        let map = null;
+        let markersLayer = null;
         let allData = [];
         let currentFilteredData = [];
-
-        let markerClusterGroup = L.markerClusterGroup({
-            chunkedLoading: true,
-            maxClusterRadius: 50
-        });
-        map.addLayer(markerClusterGroup);
-
-        let regionsHierarchy = {
-            mainToSubs: {},
-            allRegions: new Set()
-        };
+        let regionsHierarchy = { mainToSubs: {}, allRegions: new Set() };
         let rawRegionsGlobal = {};
         let renderedListCount = 0;
         const LIST_PAGE_SIZE = 100;
 
-        // User GPS Location State
+        // GPS State
         let userLocationMarker = null;
         let userAccuracyCircle = null;
         let gpsWatchId = null;
         let userCoords = null;
         let shouldCenterOnFirstFix = true;
         let sortByNearest = false;
+        let html2pdfLoadingPromise = null;
 
-        // Fast startup: render backup.csv immediately
-        window.addEventListener('DOMContentLoaded', () => {
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        window.initPharmacyMapApp = function() {
+            if (map) return;
+
+            map = L.map('map', {
+                center: [33.3152, 44.3661],
+                zoom: 12,
+                preferCanvas: true,
+                zoomControl: true,
+                scrollWheelZoom: true,
+                doubleClickZoom: true,
+                touchZoom: true
+            });
+
+            const esriStreet = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                attribution: 'Tiles &copy; Esri',
+                maxZoom: 19
+            });
+
+            const osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            });
+
+            const cartoLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 19
+            });
+
+            esriStreet.addTo(map);
+
+            L.control.layers({
+                "خريطة الشارع (Esri)": esriStreet,
+                "خريطة OpenStreetMap": osmStandard,
+                "خريطة Carto Light": cartoLight
+            }, null, { position: 'topleft' }).addTo(map);
+
+            markersLayer = L.layerGroup().addTo(map);
+
+            // Ensure Leaflet calculates exact viewport size on mobile browsers
+            setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+            window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
+            window.addEventListener('orientationchange', () => {
+                setTimeout(() => { if (map) map.invalidateSize(); }, 300);
+            });
+
+            // Load backup.csv immediately
             reloadAllFromServer(false);
-            setTimeout(() => locateMe(false), 600);
-        });
+        };
 
         function calculateDistanceKm(lat1, lng1, lat2, lng2) {
             const R = 6371;
@@ -838,13 +910,12 @@
         }
 
         function formatDistance(km) {
-            if (km < 1) {
-                return `${Math.round(km * 1000)} متر`;
-            }
+            if (km < 1) return `${Math.round(km * 1000)} متر`;
             return `${km.toFixed(1)} كم`;
         }
 
         function locateMe(isManualClick = true) {
+            if (!map) return;
             if (!navigator.geolocation) {
                 if (isManualClick) {
                     alert('المتصفح لا يدعم خدمة تحديد الموقع الجغرافي (GPS).');
@@ -854,17 +925,13 @@
 
             if (gpsWatchId !== null && userCoords && isManualClick) {
                 map.setView([userCoords.lat, userCoords.lng], 16, { animate: true });
-                if (userLocationMarker) {
-                    userLocationMarker.openPopup();
-                }
+                if (userLocationMarker) userLocationMarker.openPopup();
                 return;
             }
 
             const btn = document.getElementById('btnLocateMe');
             const btnText = document.getElementById('locateBtnText');
-            if (isManualClick && btnText) {
-                btnText.textContent = 'جاري التحديد...';
-            }
+            if (btnText) btnText.textContent = 'جاري التحديد...';
 
             shouldCenterOnFirstFix = true;
 
@@ -918,7 +985,7 @@
                     }
                 },
                 {
-                    enableHighAccuracy: isManualClick,
+                    enableHighAccuracy: true,
                     maximumAge: 15000,
                     timeout: 15000
                 }
@@ -926,6 +993,7 @@
         }
 
         function updateUserLocationOnMap(lat, lng, accuracy) {
+            if (!map) return;
             const popupHtml = `
                 <div class="popup-content">
                     <div class="popup-title"><i class="fa-solid fa-location-crosshairs"></i> موقعي الحالي</div>
@@ -971,11 +1039,11 @@
                 navigator.geolocation.clearWatch(gpsWatchId);
                 gpsWatchId = null;
             }
-            if (userLocationMarker) {
+            if (userLocationMarker && map) {
                 map.removeLayer(userLocationMarker);
                 userLocationMarker = null;
             }
-            if (userAccuracyCircle) {
+            if (userAccuracyCircle && map) {
                 map.removeLayer(userAccuracyCircle);
                 userAccuracyCircle = null;
             }
@@ -1011,14 +1079,13 @@
         }
 
         async function reloadAllFromServer(forceRefresh = false) {
-            const cacheBuster = forceRefresh ? `?t=${Date.now()}` : '';
-            const fetchOpts = forceRefresh ? { cache: 'no-store' } : {};
+            const cacheBuster = `?t=${Date.now()}`;
             let loadedFileName = '';
 
             const csvCandidates = ['backup.csv', 'data.csv', 'Mandoobi_Backup.csv'];
             for (const file of csvCandidates) {
                 try {
-                    const res = await fetch(file + cacheBuster, fetchOpts);
+                    const res = await fetch(file + cacheBuster, { cache: 'no-store' });
                     if (res.ok) {
                         const text = await res.text();
                         if (text && text.trim().length > 0) {
@@ -1034,15 +1101,15 @@
                 rebuildAllRegions();
                 filterData();
                 if (loadedFileName) {
-                    showAutoBanner(`تم تحميل (${loadedFileName}) تلقائياً من GitHub`);
+                    showAutoBanner(`تم تحميل (${loadedFileName}) بنجاح`);
                 }
             } else {
                 const listContainer = document.getElementById('pharmaciesList');
                 if (listContainer) {
                     listContainer.innerHTML = `
                         <div style="text-align: center; color: var(--text-muted); padding: 30px 10px;">
-                            <i class="fa-solid fa-file-csv" style="font-size: 40px; margin-bottom: 10px; opacity: 0.5;"></i>
-                            <p>قم برفع ملف النسخة الاحتياطية (.csv) أو ضع ملف باسم <code>backup.csv</code> في مجلد المشروع في GitHub.</p>
+                            <i class="fa-solid fa-file-csv" style="font-size: 38px; margin-bottom: 10px; opacity: 0.5;"></i>
+                            <p>قم برفع ملف النسخة الاحتياطية (.csv) أو تأكد من وجود <code>backup.csv</code> في مجلد المشروع.</p>
                         </div>`;
                 }
             }
@@ -1059,15 +1126,17 @@
 
         // Drag & Drop Handlers
         const dropZone = document.querySelector('.drop-zone');
-        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.backgroundColor = 'rgba(30, 136, 229, 0.2)'; });
-        dropZone.addEventListener('dragleave', () => { dropZone.style.backgroundColor = 'rgba(30, 136, 229, 0.05)'; });
-        dropZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            dropZone.style.backgroundColor = 'rgba(30, 136, 229, 0.05)';
-            if (e.dataTransfer.files.length > 0) {
-                parseFile(e.dataTransfer.files[0]);
-            }
-        });
+        if (dropZone) {
+            dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.style.backgroundColor = 'rgba(30, 136, 229, 0.2)'; });
+            dropZone.addEventListener('dragleave', () => { dropZone.style.backgroundColor = 'rgba(30, 136, 229, 0.05)'; });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.backgroundColor = 'rgba(30, 136, 229, 0.05)';
+                if (e.dataTransfer.files.length > 0) {
+                    parseFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
 
         function handleFileSelect(event) {
             if (event.target.files.length > 0) {
@@ -1119,7 +1188,6 @@
             return { lat, lng };
         }
 
-        // Reverse Geocoding District Estimator for Baghdad Coordinates
         function getRegionFromCoordinates(lat, lng) {
             if (!lat || !lng || lat === 0 || lng === 0) return 'غير محددة';
 
@@ -1361,17 +1429,17 @@
 
             card.innerHTML = `
                 <div class="pharmacy-title">
-                    <span>${item.name}</span>
-                    <span class="badge ${badgeClass}">${item.typeLabel}</span>
+                    <span>${escapeHtml(item.name)}</span>
+                    <span class="badge ${badgeClass}">${escapeHtml(item.typeLabel)}</span>
                 </div>
                 <div class="pharmacy-info">
-                    ${item.resp ? `<div><i class="fa-solid fa-user"></i> ${item.resp}</div>` : ''}
-                    ${item.phone ? `<div><i class="fa-solid fa-phone"></i> ${item.phone}</div>` : ''}
-                    <div><i class="fa-solid fa-location-dot"></i> ${item.region}${item.note ? ' - ' + item.note : ''}</div>
+                    ${item.resp ? `<div><i class="fa-solid fa-user"></i> ${escapeHtml(item.resp)}</div>` : ''}
+                    ${item.phone ? `<div><i class="fa-solid fa-phone"></i> ${escapeHtml(item.phone)}</div>` : ''}
+                    <div><i class="fa-solid fa-location-dot"></i> ${escapeHtml(item.region)}${item.note ? ' - ' + escapeHtml(item.note) : ''}</div>
                     ${hasLocation ? `<div style="color:var(--secondary);"><i class="fa-solid fa-map-pin"></i> موقع جغرافي متوفر${userCoords ? ` • يبعد ${formatDistance(calculateDistanceKm(userCoords.lat, userCoords.lng, item.lat, item.lng))}` : ''}</div>` : `<div style="color:var(--accent-red);"><i class="fa-solid fa-location-slash"></i> بدون موقع جغرافي</div>`}
                 </div>
                 <div class="card-actions" onclick="event.stopPropagation()">
-                    ${item.phone ? `<a href="tel:${item.phone}" class="btn-action btn-call"><i class="fa-solid fa-phone"></i> اتصال</a>` : ''}
+                    ${item.phone ? `<a href="tel:${encodeURIComponent(item.phone)}" class="btn-action btn-call"><i class="fa-solid fa-phone"></i> اتصال</a>` : ''}
                     ${item.phone ? `<a href="https://wa.me/964${cleanPhone(item.phone)}" target="_blank" class="btn-action btn-wa"><i class="fa-brands fa-whatsapp"></i> واتساب</a>` : ''}
                     ${hasLocation ? `<a href="https://waze.com/ul?ll=${item.lat},${item.lng}&navigate=yes" target="_blank" class="btn-action btn-waze"><i class="fa-solid fa-route"></i> Waze</a>` : ''}
                     <button class="btn-action btn-share" onclick="sharePharmacy(${allData.indexOf(item)}, event)"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
@@ -1413,7 +1481,9 @@
             const uniqueRegions = new Set(data.map(d => d.region)).size;
             document.getElementById('statRegions').textContent = uniqueRegions;
 
-            markerClusterGroup.clearLayers();
+            if (markersLayer) {
+                markersLayer.clearLayers();
+            }
 
             const listContainer = document.getElementById('pharmaciesList');
             listContainer.innerHTML = '';
@@ -1426,7 +1496,8 @@
 
             renderMoreListItems();
 
-            const markersToAdd = [];
+            if (!map || !markersLayer) return;
+
             const bounds = [];
 
             data.forEach((item) => {
@@ -1444,16 +1515,16 @@
                         iconAnchor: [12, 12]
                     });
 
-                    const marker = L.marker([item.lat, item.lng], { icon: customIcon });
+                    const marker = L.marker([item.lat, item.lng], { icon: customIcon }).addTo(markersLayer);
 
                     marker.bindPopup(() => `
                         <div class="popup-content">
-                            <div class="popup-title">${item.name}</div>
-                            ${item.resp ? `<div><strong>المسؤول:</strong> ${item.resp}</div>` : ''}
-                            ${item.phone ? `<div><strong>الهاتف:</strong> ${item.phone}</div>` : ''}
-                            <div><strong>المنطقة:</strong> ${item.region}</div>
-                            ${item.workTime ? `<div><strong>الدوام:</strong> ${item.workTime}</div>` : ''}
-                            ${item.note ? `<div><strong>العنوان/ملاحظات:</strong> ${item.note}</div>` : ''}
+                            <div class="popup-title">${escapeHtml(item.name)}</div>
+                            ${item.resp ? `<div><strong>المسؤول:</strong> ${escapeHtml(item.resp)}</div>` : ''}
+                            ${item.phone ? `<div><strong>الهاتف:</strong> ${escapeHtml(item.phone)}</div>` : ''}
+                            <div><strong>المنطقة:</strong> ${escapeHtml(item.region)}</div>
+                            ${item.workTime ? `<div><strong>الدوام:</strong> ${escapeHtml(item.workTime)}</div>` : ''}
+                            ${item.note ? `<div><strong>العنوان/ملاحظات:</strong> ${escapeHtml(item.note)}</div>` : ''}
                             <div class="card-actions" style="margin-top:10px;">
                                 <a href="https://waze.com/ul?ll=${item.lat},${item.lng}&navigate=yes" target="_blank" class="btn-action btn-waze">Waze</a>
                                 <a href="https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}" target="_blank" class="btn-action btn-maps">Google Maps</a>
@@ -1463,24 +1534,20 @@
                     `);
 
                     item.marker = marker;
-                    markersToAdd.push(marker);
                 }
             });
 
-            markerClusterGroup.addLayers(markersToAdd);
-
-            if (bounds.length > 0 && bounds.length <= 5000) {
-                map.fitBounds(bounds, { padding: [50, 50] });
+            if (bounds.length > 0) {
+                map.fitBounds(bounds, { padding: [45, 45] });
             }
         }
 
         function focusPharmacy(index, item) {
+            if (!map) return;
             if (item.lat !== 0 && item.lng !== 0) {
                 map.setView([item.lat, item.lng], 16, { animate: true });
                 if (item.marker) {
-                    markerClusterGroup.zoomToShowLayer(item.marker, () => {
-                        item.marker.openPopup();
-                    });
+                    item.marker.openPopup();
                 }
             } else {
                 alert("هذه الصيدلية لا تحتوي على موقع جغرافي مسجل.");
@@ -1530,12 +1597,14 @@
                     title: item.name,
                     text: msg
                 }).catch(() => {});
-            } else {
+            } else if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(msg).then(() => {
-                    alert('تم نسخ بيانات ورابط موقع الصيدلية و Waze إلى الحافظة!\nيمكنك لصقها ورسالتها لأي شخص.');
+                    alert('تم نسخ بيانات ورابط موقع الصيدلية و Waze إلى الحافظة!\nيمكنك لصقها وإرسالها لأي شخص.');
                 }).catch(() => {
                     prompt('يمكنك نسخ الرسالة أدناه:', msg);
                 });
+            } else {
+                prompt('يمكنك نسخ الرسالة أدناه:', msg);
             }
         }
 
@@ -1562,9 +1631,24 @@
             }
         }
 
-        function generatePdfCustom() {
-            closePdfModal();
+        function loadHtml2PdfLibrary() {
+            if (typeof window.html2pdf !== 'undefined') {
+                return Promise.resolve();
+            }
+            if (html2pdfLoadingPromise) {
+                return html2pdfLoadingPromise;
+            }
+            html2pdfLoadingPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error('Failed to load html2pdf'));
+                document.head.appendChild(s);
+            });
+            return html2pdfLoadingPromise;
+        }
 
+        async function generatePdfCustom() {
             const dataToExport = currentFilteredData.length > 0 ? currentFilteredData : allData;
 
             if (dataToExport.length === 0) {
@@ -1572,12 +1656,31 @@
                 return;
             }
 
-            if (dataToExport.length > 500) {
-                const proceed = confirm(`عدد الصيدليات المحدد للتصدير كبير جداً (${dataToExport.length}). يُنصح بالفلترة أولاً. هل تريد تصدير أول 500 صيدلية فقط لتجنب تعليق المتصفح؟`);
-                if (!proceed) return;
+            const btn = document.getElementById('btnGeneratePdf');
+            const origBtnHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري تجهيز ملف PDF...';
             }
-            const exportSlice = dataToExport.slice(0, 500);
 
+            try {
+                await loadHtml2PdfLibrary();
+            } catch (err) {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origBtnHtml;
+                }
+                alert('تعذر تحميل مكتبة تصدير PDF. يرجى التحقق من اتصال الإنترنت والمحاولة مجدداً.');
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = origBtnHtml;
+            }
+            closePdfModal();
+
+            const exportSlice = dataToExport.slice(0, 500);
             const incRegion = document.getElementById('colRegion').checked;
             const incResp = document.getElementById('colResp').checked;
             const incPhone = document.getElementById('colPhone').checked;
@@ -1608,10 +1711,10 @@
                 const gm = hasLoc ? `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}` : (item.link || '-');
 
                 let rowCells = `<td style="padding:6px; border:1px solid #ccc; text-align:center;">${idx + 1}</td>`;
-                rowCells += `<td style="padding:6px; border:1px solid #ccc; font-weight:bold;">${item.name}</td>`;
-                if (incRegion) rowCells += `<td style="padding:6px; border:1px solid #ccc;">${item.region}</td>`;
-                if (incResp) rowCells += `<td style="padding:6px; border:1px solid #ccc;">${item.resp || '-'}</td>`;
-                if (incPhone) rowCells += `<td style="padding:6px; border:1px solid #ccc;">${item.phone || '-'}</td>`;
+                rowCells += `<td style="padding:6px; border:1px solid #ccc; font-weight:bold;">${escapeHtml(item.name)}</td>`;
+                if (incRegion) rowCells += `<td style="padding:6px; border:1px solid #ccc;">${escapeHtml(item.region)}</td>`;
+                if (incResp) rowCells += `<td style="padding:6px; border:1px solid #ccc;">${escapeHtml(item.resp || '-')}</td>`;
+                if (incPhone) rowCells += `<td style="padding:6px; border:1px solid #ccc;">${escapeHtml(item.phone || '-')}</td>`;
                 if (incWaze) rowCells += `<td style="padding:6px; border:1px solid #ccc; word-break:break-all;"><a href="${wz}" style="color:#0288d1; text-decoration:none;" target="_blank">${wz !== '-' ? 'فتح Waze' : 'غير متوفر'}</a></td>`;
                 if (incMaps) rowCells += `<td style="padding:6px; border:1px solid #ccc; word-break:break-all;"><a href="${gm}" style="color:#388e3c; text-decoration:none;" target="_blank">${gm !== '-' ? 'فتح Maps' : 'غير متوفر'}</a></td>`;
 
@@ -1621,7 +1724,7 @@
             pdfContainer.innerHTML = `
                 <div style="text-align:center; margin-bottom:20px;">
                     <h2 style="color:#1565c0; margin-bottom:5px; font-size:18px;">تقرير بيانات الصيدليات</h2>
-                    <p style="font-size:12px; color:#555;">المنطقة المحددة: ${selectedRegionText} | عدد الصيدليات: ${exportSlice.length}</p>
+                    <p style="font-size:12px; color:#555;">المنطقة المحددة: ${escapeHtml(selectedRegionText)} | عدد الصيدليات: ${exportSlice.length}</p>
                 </div>
                 <table style="width:100%; border-collapse:collapse; font-size:10px; text-align:right;">
                     <thead>
@@ -1636,11 +1739,11 @@
             `;
 
             const opt = {
-                margin:       8,
-                filename:     'تقرير_الصيدليات.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2, useCORS: true },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                margin: 8,
+                filename: 'تقرير_الصيدليات.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
             };
 
             html2pdf().set(opt).from(pdfContainer).save();
@@ -1658,7 +1761,7 @@
             } else {
                 sidebar.classList.remove('collapsed');
                 if (toggleBtn) toggleBtn.classList.remove('visible-desktop');
-                setTimeout(() => map.invalidateSize(), 310);
+                setTimeout(() => { if (map) map.invalidateSize(); }, 310);
             }
         }
 
@@ -1674,24 +1777,7 @@
             } else {
                 sidebar.classList.add('collapsed');
                 if (toggleBtn) toggleBtn.classList.add('visible-desktop');
-                setTimeout(() => map.invalidateSize(), 310);
-            }
-        }
-
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            if (window.innerWidth <= 768) {
-                if (sidebar.classList.contains('open')) {
-                    closeSidebar();
-                } else {
-                    openSidebar();
-                }
-            } else {
-                if (sidebar.classList.contains('collapsed')) {
-                    openSidebar();
-                } else {
-                    closeSidebar();
-                }
+                setTimeout(() => { if (map) map.invalidateSize(); }, 310);
             }
         }
 
@@ -1713,7 +1799,6 @@
                 if (window.innerWidth > 768 || e.changedTouches.length !== 1) return;
                 const dx = e.changedTouches[0].clientX - touchStartX;
                 const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-                // Rightward swipe (> 65px) closes the right-docked drawer
                 if (dx > 65 && dx > dy * 1.5 && sidebar.classList.contains('open')) {
                     closeSidebar();
                 }
