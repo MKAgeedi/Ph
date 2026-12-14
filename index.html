@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>خريطة الصيدليات - المندوبي والمسح الميداني</title>
 
+    <!-- Preconnect to CDNs for faster mobile startup -->
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+
     <!-- Leaflet CSS for Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <!-- Leaflet MarkerCluster CSS -->
@@ -17,8 +22,8 @@
     <!-- Google Tajawal Font -->
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-    <!-- html2pdf Library for PDF Export -->
-    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=mViqJXCehdMqEyV2nU-OTqUYVGfe9vaxbnFK9oaU0RtjBsnFSDr_yxxHkzdUA7AAzcc84f9pDuHSh95PgaRXN_iag_VAHs5EGD42wXGEA6vbMDq7Tb1pt8D014O3e5NgSr8WdPmhLtam9ZziZB3uC4vd0EAG7a9Mf5cJkdL9tgAfasRVg73hyc6Zv8sEc-1_KWvPhcoOrsCh8Smmyba-RGzSifa40tjoKpjLSaidUXem5ADpAA_Fxf-MoxD1c2L39P0X4y2UfHGv-W1Wu52kr-H4_9CKRuyyx0LXag5DU7nwDFwbjmGEB2luMJ8xuqOl" charset="UTF-8"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Deferred html2pdf Library so it never blocks mobile page paint -->
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Q2w-LE8nC4ZGactPUuFy4y1FWdjU45li092_jVZCXtGUfhZ93fZZL5el-8-OUvUP9vUCGWLouevxKG-72WMMnErLpV04Peg12eogyCGIrY_aKJwIagP2OK4Eip-GJSo6RpxygTkFZnn2IYrS0UlJGyOyrOqp-kldttE8E7xuUB-6QMXMKNY-FIu0FyYZTyUzyt2l9GSFazMU9xZUuCG2QgXlD_JIEUp-aAXh7F_eE02C7VVHiRHGZduvTk051T7eqDRuQdH3isUdTQXdOnn21MpVqDxKDY5oOB1Gw5E8RRkTHpwyQS0Oy_LAW02UE2uIeVGzPDZn0iEYPZGD6_bkig" charset="UTF-8"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
         :root {
@@ -771,7 +776,7 @@
                 <input type="file" id="fileInput" accept=".csv,.txt,.json" style="display: none;" onchange="handleFileSelect(event)">
             </div>
             <div style="display: flex; gap: 6px; margin-top: 8px;">
-                <button onclick="reloadAllFromServer()" style="flex: 1; padding: 7px; background-color: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 8px; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
+                <button onclick="reloadAllFromServer(true)" style="flex: 1; padding: 7px; background-color: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 8px; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border-color)'">
                     <i class="fa-solid fa-arrows-rotate" style="color: var(--primary);"></i> تحديث من GitHub
                 </button>
                 <button onclick="downloadUpdatedBackupCsv()" style="flex: 1; padding: 7px; background-color: var(--bg-dark); border: 1px solid var(--border-color); color: var(--text-color); border-radius: 8px; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: border-color 0.2s;" onmouseover="this.style.borderColor='var(--secondary)'" onmouseout="this.style.borderColor='var(--border-color)'" title="تحميل ملف backup.csv مع أي صيدليات قمت بنسخها">
@@ -819,7 +824,7 @@
 
             <button class="btn-open-json" onclick="openJsonSearchModal()">
                 <i class="fa-solid fa-database"></i>
-                <span>بحث في الدليل</span>
+                <span>بحث في دليل JSON المخفي</span>
                 <span class="json-count-pill" id="jsonCatalogBadge">0</span>
             </button>
 
@@ -1005,10 +1010,11 @@
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
     <script>
-        // Initialize Map
+        // Initialize Map with Canvas rendering for fast mobile performance
         const map = L.map('map', {
             center: [33.3152, 44.3661],
             zoom: 12,
+            preferCanvas: true,
             zoomControl: true,
             scrollWheelZoom: true,
             doubleClickZoom: true,
@@ -1050,10 +1056,62 @@
         const JSON_PAGE_SIZE = 60;
         let jsonSortByNearest = false;
         let previewJsonMarker = null;
+        let isJsonCatalogLoading = false;
 
         let rawBackupLines = [];
         let rawBackupBom = '\ufeff';
         const COPIED_STORAGE_KEY = 'mandoobi_copied_pharmacies_v1';
+
+        // IndexedDB Cache for pharmacies.json (prevents re-downloading on mobile unless updated on GitHub)
+        const IDB_NAME = 'MandoobiCatalogDB';
+        const IDB_STORE = 'catalogStore';
+        const IDB_KEY = 'pharmacies_json_cache_v2';
+
+        function openCatalogDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('IndexedDB unavailable'));
+                    return;
+                }
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function getCachedJsonCatalog() {
+            try {
+                const db = await openCatalogDB();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.get(IDB_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function setCachedJsonCatalog(record) {
+            try {
+                const db = await openCatalogDB();
+                await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    const store = tx.objectStore(IDB_STORE);
+                    const req = store.put(record, IDB_KEY);
+                    req.onsuccess = () => resolve(true);
+                    req.onerror = () => resolve(false);
+                });
+            } catch (e) {}
+        }
 
         let markerClusterGroup = L.markerClusterGroup({
             chunkedLoading: true,
@@ -1069,11 +1127,21 @@
         let renderedListCount = 0;
         const LIST_PAGE_SIZE = 100;
 
-        // Helper to extract array from JSON (supports [...] or { data: [...] } or { pharmacies: [...] })
-        function extractPharmaciesArray(jsonData) {
-            if (Array.isArray(jsonData)) return jsonData;
-            if (jsonData && Array.isArray(jsonData.data)) return jsonData.data;
-            if (jsonData && Array.isArray(jsonData.pharmacies)) return jsonData.pharmacies;
+        // Extract payload from either compact v2 format ({ v: 2, items: [...] }) or raw array ([...])
+        function extractPharmaciesPayload(jsonData) {
+            if (!jsonData) return null;
+            if (jsonData.v === 2 && Array.isArray(jsonData.items)) {
+                return { isCompact: true, list: jsonData.items };
+            }
+            if (Array.isArray(jsonData)) {
+                return { isCompact: false, list: jsonData };
+            }
+            if (Array.isArray(jsonData.data)) {
+                return { isCompact: false, list: jsonData.data };
+            }
+            if (Array.isArray(jsonData.pharmacies)) {
+                return { isCompact: false, list: jsonData.pharmacies };
+            }
             return null;
         }
 
@@ -1085,11 +1153,11 @@
         let shouldCenterOnFirstFix = true;
         let sortByNearest = false;
 
-        // Auto Load backup.csv and pharmacies.json on startup (bypassing cache)
+        // Fast, non-blocking startup: render backup.csv immediately, load JSON in background
         window.addEventListener('DOMContentLoaded', () => {
-            reloadAllFromServer();
-            // Request user location automatically on load (silently if denied)
-            locateMe(false);
+            reloadAllFromServer(false);
+            // Gentle initial location check (uses fast network/cached fix first, high accuracy on manual click)
+            setTimeout(() => locateMe(false), 600);
         });
 
         function calculateDistanceKm(lat1, lng1, lat2, lng2) {
@@ -1186,8 +1254,8 @@
                     }
                 },
                 {
-                    enableHighAccuracy: true,
-                    maximumAge: 10000,
+                    enableHighAccuracy: isManualClick,
+                    maximumAge: 15000,
                     timeout: 15000
                 }
             );
@@ -1278,12 +1346,11 @@
             }
         }
 
-        async function reloadAllFromServer() {
-            const loadedFiles = [];
+        async function reloadAllFromServer(forceRefresh = false) {
             const cacheBuster = `?t=${Date.now()}`;
-            let jsonLastModified = '';
+            let csvLoaded = false;
 
-            // 1. Load user's main backup.csv
+            // STEP 1: Load small backup.csv IMMEDIATELY so map opens in < 0.2s on mobile & tablet
             const csvCandidates = ['backup.csv', 'data.csv', 'Mandoobi_Backup.csv'];
             for (const file of csvCandidates) {
                 try {
@@ -1292,50 +1359,115 @@
                         const text = await res.text();
                         if (text && text.trim().length > 0) {
                             processBackupText(text);
-                            loadedFiles.push(file);
+                            csvLoaded = true;
                             break;
                         }
                     }
                 } catch (e) {}
             }
 
-            // Re-apply any locally copied pharmacies from previous sessions if not already in backup.csv
             restoreCopiedPharmaciesFromStorage();
 
-            // 2. Load hidden pharmacies.json catalog
-            try {
-                const res = await fetch('pharmacies.json' + cacheBuster, { cache: 'no-store' });
-                if (res.ok) {
-                    const lastModHeader = res.headers.get('Last-Modified');
-                    if (lastModHeader) {
-                        const d = new Date(lastModHeader);
-                        if (!isNaN(d.getTime())) {
-                            jsonLastModified = ` (تحديث: ${d.toLocaleDateString('ar-IQ')})`;
-                        }
-                    }
-                    const jsonData = await res.json();
-                    const list = extractPharmaciesArray(jsonData);
-                    if (list && list.length > 0) {
-                        processJsonData(list);
-                        loadedFiles.push(`دليل JSON مخفي: ${list.length} صيدلية${jsonLastModified}`);
-                    }
-                }
-            } catch (e) {}
-
-            if (loadedFiles.length > 0) {
+            if (csvLoaded || allData.length > 0) {
                 rebuildAllRegions();
                 filterData();
                 updateBackupSyncBar();
-                showAutoBanner(`تم التحميل: ${loadedFiles.join(' | ')}`);
+                if (forceRefresh) {
+                    showAutoBanner('تم تحديث بيانات ملفي، جاري فحص دليل JSON...');
+                }
             } else {
                 const listContainer = document.getElementById('pharmaciesList');
-                if (allData.length === 0 && listContainer) {
+                if (listContainer) {
                     listContainer.innerHTML = `
                         <div style="text-align: center; color: var(--text-muted); padding: 30px 10px;">
                             <i class="fa-solid fa-file-csv" style="font-size: 40px; margin-bottom: 10px; opacity: 0.5;"></i>
                             <p>قم برفع ملف <code>backup.csv</code> أو <code>pharmacies.json</code> أو ضعهما في مجلد المشروع.</p>
                         </div>`;
                 }
+            }
+
+            // STEP 2: Load hidden pharmacies.json asynchronously in background using IndexedDB cache + smart HEAD check
+            loadJsonCatalogInBackground(forceRefresh);
+        }
+
+        async function loadJsonCatalogInBackground(forceRefresh = false) {
+            if (isJsonCatalogLoading) return;
+            isJsonCatalogLoading = true;
+            const badge = document.getElementById('jsonCatalogBadge');
+            if (badge && jsonCatalogData.length === 0) {
+                badge.textContent = '...';
+            }
+
+            try {
+                const cached = await getCachedJsonCatalog();
+                const cacheBuster = `?t=${Date.now()}`;
+
+                // If we have a cached copy and user didn't force refresh, load it from IndexedDB instantly first!
+                if (cached && cached.data && !forceRefresh && jsonCatalogData.length === 0) {
+                    const payload = extractPharmaciesPayload(cached.data);
+                    if (payload && payload.list.length > 0) {
+                        await processJsonDataAsync(payload);
+                    }
+                }
+
+                // Check server metadata with lightweight HEAD request (downloads 0 bytes of body!)
+                let serverSig = '';
+                let jsonLastModified = '';
+                try {
+                    const headRes = await fetch('pharmacies.json' + cacheBuster, { method: 'HEAD', cache: 'no-store' });
+                    if (headRes.ok) {
+                        const etag = headRes.headers.get('ETag') || '';
+                        const lastMod = headRes.headers.get('Last-Modified') || '';
+                        const len = headRes.headers.get('Content-Length') || '';
+                        serverSig = `${etag}|${lastMod}|${len}`;
+                        if (lastMod) {
+                            const d = new Date(lastMod);
+                            if (!isNaN(d.getTime())) {
+                                jsonLastModified = ` (تحديث: ${d.toLocaleDateString('ar-IQ')})`;
+                            }
+                        }
+                    }
+                } catch (e) {}
+
+                const needsDownload = forceRefresh || !cached || !cached.data || (serverSig && cached.sig !== serverSig);
+
+                if (needsDownload) {
+                    const res = await fetch('pharmacies.json' + cacheBuster, { cache: 'no-store' });
+                    if (res.ok) {
+                        const etag = res.headers.get('ETag') || '';
+                        const lastMod = res.headers.get('Last-Modified') || '';
+                        const len = res.headers.get('Content-Length') || '';
+                        const finalSig = serverSig || `${etag}|${lastMod}|${len}`;
+                        if (!jsonLastModified && lastMod) {
+                            const d = new Date(lastMod);
+                            if (!isNaN(d.getTime())) {
+                                jsonLastModified = ` (تحديث: ${d.toLocaleDateString('ar-IQ')})`;
+                            }
+                        }
+
+                        const jsonData = await res.json();
+                        const payload = extractPharmaciesPayload(jsonData);
+                        if (payload && payload.list.length > 0) {
+                            await processJsonDataAsync(payload);
+                            await setCachedJsonCatalog({
+                                sig: finalSig,
+                                savedAt: Date.now(),
+                                data: jsonData
+                            });
+                            if (forceRefresh) {
+                                showAutoBanner(`تم تحديث دليل JSON (${payload.list.length.toLocaleString()} صيدلية)${jsonLastModified}`);
+                            }
+                        }
+                    }
+                } else if (forceRefresh && cached && cached.data) {
+                    showAutoBanner(`دليل JSON محدّث مسبقاً (${jsonCatalogData.length.toLocaleString()} صيدلية)${jsonLastModified}`);
+                }
+            } catch (e) {
+                if (badge && jsonCatalogData.length === 0) {
+                    badge.textContent = '0';
+                }
+            } finally {
+                isJsonCatalogLoading = false;
             }
         }
 
@@ -1369,15 +1501,20 @@
 
         function parseFile(file) {
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 const content = e.target.result;
                 if (file.name.toLowerCase().endsWith('.json')) {
                     try {
                         const jsonData = JSON.parse(content);
-                        const list = extractPharmaciesArray(jsonData);
-                        if (list) {
-                            processJsonData(list);
-                            showAutoBanner(`تم تحديث دليل JSON المخفي (${list.length} صيدلية) من ${file.name}`);
+                        const payload = extractPharmaciesPayload(jsonData);
+                        if (payload) {
+                            await processJsonDataAsync(payload);
+                            await setCachedJsonCatalog({
+                                sig: `manual_${file.name}_${file.size}_${file.lastModified}`,
+                                savedAt: Date.now(),
+                                data: jsonData
+                            });
+                            showAutoBanner(`تم تحديث دليل JSON المخفي (${payload.list.length.toLocaleString()} صيدلية) من ${file.name}`);
                         } else {
                             alert('تنسيق ملف JSON غير مدعوم.');
                         }
@@ -1449,8 +1586,8 @@
             'baghdad': 'بغداد', 'basra': 'البصرة', 'erbil': 'أربيل', 'sulaimaniya': 'السليمانية',
             'najaf': 'النجف', 'karbala': 'كربلاء', 'babylon': 'بابل', 'thiqar': 'ذي قار',
             'wasit': 'واسط', 'dyala': 'ديالى', 'muthana': 'المثنى', 'saladin': 'صلاح الدين',
-            'ninawa': 'نينوى', 'kirkuk': 'كركوك', 'anbar': 'الأنبار', 'maysan': 'ميسان',
-            'qadisiyah': 'القادسية', 'duhok': 'دهوك'
+            'ninawa': 'نينوى', 'mosul': 'الموصل', 'kirkuk': 'كركوك', 'anbar': 'الأنبار',
+            'maysan': 'ميسان', 'qadisiyah': 'القادسية', 'diwaniya': 'الديوانية', 'duhok': 'دهوك'
         };
 
         function sanitizeCsvField(val) {
@@ -1498,57 +1635,91 @@
             });
         }
 
-        function processJsonData(jsonArray) {
-            jsonCatalogData = [];
+        // Non-blocking chunked parser for 20,000+ pharmacies on mobile & tablet
+        async function processJsonDataAsync(payload) {
+            const list = payload.list || [];
+            const isCompact = !!payload.isCompact;
+            const total = list.length;
+            const result = new Array(total);
             const citiesSet = new Set();
+            const CHUNK_SIZE = 2500;
 
-            jsonArray.forEach((item, idx) => {
-                const coords = sanitizeCoordinates(item.latitude, item.longitude, '');
-                const name = (item.name || item.company_name || 'بدون اسم').trim();
-                const company = item.company_name ? String(item.company_name).trim() : '';
-                const phone = item.phone ? String(item.phone).trim() : '';
-                const address = item.address ? String(item.address).replace(/[\r\n]+/g, ' ').trim() : '';
-                const workTime = item.workTime ? String(item.workTime).replace(/[\r\n]+/g, ' ').trim() : '';
-                const cityKey = item.city ? String(item.city).toLowerCase().trim() : '';
-                const cityAr = cityMapAr[cityKey] || (item.city ? String(item.city).trim() : 'غير محدد');
-                const areaRaw = item.area ? String(item.area).trim() : '';
+            for (let start = 0; start < total; start += CHUNK_SIZE) {
+                const end = Math.min(start + CHUNK_SIZE, total);
+                for (let idx = start; idx < end; idx++) {
+                    const raw = list[idx];
+                    let id, name, company, phone, address, cityKey, areaRaw, rawLat, rawLng, workTime;
 
-                let estimatedRegion = '';
-                if (areaRaw && !cityMapAr[areaRaw.toLowerCase()] && areaRaw.length > 2) {
-                    estimatedRegion = areaRaw;
-                } else if (cityKey && cityKey !== 'baghdad' && cityMapAr[cityKey]) {
-                    estimatedRegion = cityMapAr[cityKey];
-                } else {
-                    estimatedRegion = getRegionFromCoordinates(coords.lat, coords.lng);
+                    if (isCompact) {
+                        // [id, name, company, phone, address, city, area, lat, lng, workTime]
+                        id = raw[0] || '';
+                        name = (raw[1] || 'بدون اسم').trim();
+                        company = raw[2] || '';
+                        phone = raw[3] || '';
+                        address = raw[4] || '';
+                        cityKey = (raw[5] || '').toLowerCase();
+                        areaRaw = raw[6] || '';
+                        rawLat = raw[7] || 0;
+                        rawLng = raw[8] || 0;
+                        workTime = raw[9] || '';
+                    } else {
+                        id = raw.id || '';
+                        name = (raw.name || raw.company_name || 'بدون اسم').trim();
+                        company = raw.company_name ? String(raw.company_name).trim() : '';
+                        phone = raw.phone ? String(raw.phone).trim() : '';
+                        address = raw.address ? String(raw.address).replace(/[\r\n]+/g, ' ').trim() : '';
+                        workTime = raw.workTime ? String(raw.workTime).replace(/[\r\n]+/g, ' ').trim() : '';
+                        cityKey = raw.city ? String(raw.city).toLowerCase().trim() : '';
+                        areaRaw = raw.area ? String(raw.area).trim() : '';
+                        rawLat = raw.latitude;
+                        rawLng = raw.longitude;
+                    }
+
+                    const coords = sanitizeCoordinates(rawLat, rawLng, '');
+                    const cityAr = cityMapAr[cityKey] || (cityKey ? cityKey : 'غير محدد');
+
+                    let estimatedRegion = '';
+                    if (areaRaw && !cityMapAr[areaRaw.toLowerCase()] && areaRaw.length > 2) {
+                        estimatedRegion = areaRaw;
+                    } else if (cityKey && cityKey !== 'baghdad' && cityMapAr[cityKey]) {
+                        estimatedRegion = cityMapAr[cityKey];
+                    } else {
+                        estimatedRegion = getRegionFromCoordinates(coords.lat, coords.lng);
+                    }
+
+                    if (cityAr && cityAr !== 'غير محدد') {
+                        citiesSet.add(cityAr);
+                    }
+
+                    result[idx] = {
+                        catalogIdx: idx,
+                        id: id,
+                        name: name,
+                        company: company,
+                        phone: phone,
+                        address: address,
+                        cityKey: cityKey,
+                        cityAr: cityAr,
+                        estimatedRegion: estimatedRegion,
+                        lat: coords.lat,
+                        lng: coords.lng,
+                        workTime: workTime
+                    };
                 }
 
-                if (cityAr && cityAr !== 'غير محدد') {
-                    citiesSet.add(cityAr);
+                // Yield to UI thread so mobile browser never freezes
+                if (end < total) {
+                    await new Promise(r => setTimeout(r, 0));
                 }
+            }
 
-                jsonCatalogData.push({
-                    catalogIdx: idx,
-                    id: item.id || '',
-                    name: name,
-                    company: company,
-                    phone: phone,
-                    address: address,
-                    cityKey: cityKey,
-                    cityAr: cityAr,
-                    estimatedRegion: estimatedRegion,
-                    lat: coords.lat,
-                    lng: coords.lng,
-                    workTime: workTime
-                });
-            });
+            jsonCatalogData = result;
 
-            // Update badge count
             const badge = document.getElementById('jsonCatalogBadge');
             if (badge) {
                 badge.textContent = jsonCatalogData.length.toLocaleString();
             }
 
-            // Populate city dropdown in JSON search modal
             const citySelect = document.getElementById('jsonCityFilter');
             if (citySelect) {
                 citySelect.innerHTML = '<option value="">جميع المحافظات</option>';
@@ -1560,7 +1731,6 @@
                 });
             }
 
-            // Refresh results if modal is currently open
             const modal = document.getElementById('jsonSearchModal');
             if (modal && modal.style.display === 'flex') {
                 searchJsonCatalog();
@@ -1671,7 +1841,6 @@
             if (!saved || saved.length === 0) return;
 
             saved.forEach(entry => {
-                // Avoid duplicating if backup.csv on server already includes this pharmacy
                 const alreadyExists = allData.some(item =>
                     item.type === 'PH' &&
                     item.name.trim() === entry.name.trim() &&
@@ -1699,13 +1868,11 @@
                 ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
                 : '';
 
-            // Ensure region exists in rawRegionsGlobal / rawBackupLines if it's a new region
             const regionKnown = Object.values(rawRegionsGlobal).some(r => r.name === safeRegion);
             if (!regionKnown && safeRegion && safeRegion !== 'غير محددة') {
                 const newReId = String(getNextReId());
                 rawRegionsGlobal[newReId] = { id: newReId, name: safeRegion, parentId: null };
                 const reLine = `RE|~|${newReId}|~|${safeRegion}|~|null|~||~||~||~||~||~|`;
-                // Insert after last RE line if any, otherwise at end
                 let lastReIdx = -1;
                 rawBackupLines.forEach((l, idx) => { if (l.startsWith('RE|~|')) lastReIdx = idx; });
                 if (lastReIdx >= 0) {
@@ -1717,7 +1884,6 @@
 
             const phLine = `PH|~|${newId}|~|${safeName}|~|${safeResp}|~|${safePhone}|~|${gMapsLink}|~|${lat}|~|${lng}|~|${safeNote}|~|${safeCls}|~|${safeRegion}|~|${safeWorkTime}`;
 
-            // Insert right after the last PH line (or after header if no PH lines exist)
             if (rawBackupLines.length === 0) {
                 rawBackupLines.push('Type|~|Data1|~|Data2|~|Data3|~|Data4|~|Data5|~|Data6|~|Data7|~|Data8|~|Data9|~|Data10|~|Data11');
             }
@@ -1797,6 +1963,9 @@
         function openJsonSearchModal() {
             const modal = document.getElementById('jsonSearchModal');
             modal.style.display = 'flex';
+            if (jsonCatalogData.length === 0 && !isJsonCatalogLoading) {
+                loadJsonCatalogInBackground(false);
+            }
             searchJsonCatalog();
             setTimeout(() => {
                 const inp = document.getElementById('jsonSearchInput');
@@ -1829,10 +1998,14 @@
             const cityFilter = document.getElementById('jsonCityFilter').value;
 
             if (jsonCatalogData.length === 0) {
-                document.getElementById('jsonSearchStats').textContent = 'لم يتم تحميل ملف pharmacies.json بعد';
+                document.getElementById('jsonSearchStats').textContent = isJsonCatalogLoading
+                    ? 'جاري تحميل ومعالجة دليل الصيدليات...'
+                    : 'لم يتم تحميل ملف pharmacies.json بعد';
                 document.getElementById('jsonResultsList').innerHTML = `
                     <div style="text-align: center; color: var(--text-muted); padding: 30px 10px;">
-                        <p>ملف <code>pharmacies.json</code> غير محمّل حالياً. تأكد من وجوده في GitHub أو ارفعه من القائمة الجانبية.</p>
+                        ${isJsonCatalogLoading
+                            ? '<i class="fa-solid fa-spinner fa-spin" style="font-size: 26px; color: #ab47bc; margin-bottom: 10px;"></i><p>جاري تجهيز الدليل في الخلفية، انتظر لحظات...</p>'
+                            : '<p>ملف <code>pharmacies.json</code> غير محمّل حالياً. تأكد من وجوده في GitHub أو ارفعه من القائمة الجانبية.</p>'}
                     </div>`;
                 return;
             }
@@ -1942,7 +2115,7 @@
 
             closeJsonSearchModal();
             if (window.innerWidth <= 768 && document.getElementById('sidebar').classList.contains('open')) {
-                toggleSidebar();
+                closeSidebar();
             }
 
             if (previewJsonMarker) {
@@ -1984,13 +2157,11 @@
         function guessBestRegionForCopy(item) {
             const existingRegions = Array.from(regionsHierarchy.allRegions);
             const addr = (item.address || '').trim();
-            // 1. Check if address mentions any existing region from backup.csv
             for (const reg of existingRegions) {
                 if (reg.length >= 3 && addr.includes(reg)) {
                     return reg;
                 }
             }
-            // 2. Check if estimatedRegion matches an existing region
             if (item.estimatedRegion && existingRegions.includes(item.estimatedRegion)) {
                 return item.estimatedRegion;
             }
@@ -2009,7 +2180,6 @@
             document.getElementById('copyWorkTime').value = item.workTime || '';
             document.getElementById('copyClass').value = 'A';
 
-            // Populate regions dropdown from user's backup.csv + best guess
             const bestRegion = guessBestRegionForCopy(item);
             const regionSel = document.getElementById('copyRegionSelect');
             const customInput = document.getElementById('copyRegionCustom');
@@ -2098,7 +2268,6 @@
             filterData();
             updateBackupSyncBar();
 
-            // Update button state inside JSON search list if open
             const copyBtn = document.getElementById(`copyBtn_${catalogIdx}`);
             if (copyBtn) {
                 copyBtn.classList.add('copied');
@@ -2380,7 +2549,7 @@
             }
 
             if (window.innerWidth <= 768) {
-                toggleSidebar();
+                closeSidebar();
             }
         }
 
